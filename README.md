@@ -84,3 +84,10 @@ Thank you to CoderCo for supporting my DevOps learning journey.
 This repository will continue to grow as I develop my skills and complete new projects.
 
 **Learn. Build. Break. Fix. Repeat.**
+### AWS Secure Web Server & Persistent Storage
+
+Deployed and automated an Apache web server on AWS EC2 using Bash and EC2 User Data. Configured restricted SSH access, implemented persistent EBS storage, and verified automatic filesystem mounting and data persistence.
+
+**Skills:** AWS, EC2, EBS, Linux, Bash, Security Groups, SSH and Troubleshooting.
+
+[View Project](./aws-secure-webserver)
