@@ -1,184 +1,26 @@
-# AWS Secure Web Server & Persistent Storage
+## Project Screenshots
 
-## Project Overview
+### EC2 Instance
+Successfully deployed a t3.micro EC2 instance with all status checks passed.
 
-This hands-on DevOps project demonstrates how to deploy, automate and manage an Apache web server on AWS EC2, configure network access using security groups, and implement persistent storage using Amazon EBS.
+![EC2 Instance](screenshots/ec2-instance.png)
 
-The project also focuses on Linux administration, infrastructure automation and practical troubleshooting.
+### Security Group Configuration
+Restricted SSH access and allowed public HTTP traffic.
 
-## Technologies Used
+![Security Groups](screenshots/security-groups.png)
 
-- Amazon Web Services (AWS)
-- Amazon EC2
-- Amazon EBS
-- AWS Security Groups
-- Amazon Linux 2023
-- Apache HTTP Server
-- Bash scripting
-- SSH
-- Git and GitHub
+### Automated Deployment Script
+Bash User Data script used to automate Apache installation and configuration.
 
-## Project Architecture
+![User Data Script](screenshots/user-data-script.png)
 
-```text
-Internet
-    |
-Security Group
-    |-- HTTP (Port 80)
-    |-- SSH (Port 22 - Restricted IP)
-    |
-EC2 Instance
-    |-- Apache Web Server
-    |-- User Data Automation
-    |
-    |-- 8 GiB Root EBS Volume
-    |-- 1 GiB Additional EBS Volume
-            |-- ext4 Filesystem
-            |-- /data
-            |-- test.txt
-```
+### Working Website
+Successfully deployed an automated Apache web server.
 
-## Manual Web Server Deployment
+![Automated Website](screenshots/automated-website.png)
 
-Initially, I deployed an EC2 instance and manually installed and configured Apache.
+### EBS Persistent Storage
+Verified mounted storage, persistent data and active Apache service.
 
-```bash
-sudo dnf update -y
-sudo dnf install httpd -y
-sudo systemctl enable --now httpd
-```
-
-I verified that the website was accessible through the EC2 public IPv4 address.
-
-## Automated Deployment
-
-I launched another EC2 instance using a Bash User Data script to automate the installation and configuration of Apache.
-
-The automation script is available in `user_data.sh`.
-
-This reduced the need for manual server configuration.
-
-## Security Configuration
-
-- Restricted SSH access to my public IP address.
-- Allowed public HTTP traffic on port 80.
-- Used SSH key-based authentication.
-- Stored private SSH keys outside the GitHub repository.
-
-This is a learning environment. HTTPS and production-level security hardening are outside the current project scope.
-
-## EBS Persistent Storage
-
-I created and attached an additional 1 GiB EBS volume to the EC2 instance.
-
-### Identify and inspect the volume
-
-```bash
-lsblk
-sudo file -s /dev/nvme1n1
-lsblk -f
-sudo wipefs -n /dev/nvme1n1
-```
-
-### Format and mount the volume
-
-```bash
-sudo mkfs.ext4 /dev/nvme1n1
-sudo mkdir /data
-sudo mount /dev/nvme1n1 /data
-df -h
-```
-
-### Create persistent data
-
-```bash
-echo "My AWS persistent storage is working" | sudo tee /data/test.txt
-cat /data/test.txt
-```
-
-### Configure automatic mounting
-
-I retrieved the filesystem UUID and backed up the existing filesystem configuration.
-
-```bash
-sudo blkid /dev/nvme1n1
-sudo cp /etc/fstab /etc/fstab.bak
-sudo nano /etc/fstab
-```
-
-I added the following configuration using the volume's filesystem UUID:
-
-```text
-UUID=<filesystem-uuid> /data ext4 defaults,nofail 0 2
-```
-
-I then validated the configuration and tested remounting.
-
-```bash
-sudo systemctl daemon-reload
-sudo findmnt --verify
-sudo umount /data
-sudo mount -a
-```
-
-## Troubleshooting
-
-### 1. SSH Connection Timeout
-
-**Problem:** Unable to connect to the EC2 instance through SSH.
-
-**Investigation:** Checked the public IPv4 address and security group configuration.
-
-**Lesson:** Automatically assigned public IPv4 addresses can change after stopping and starting an EC2 instance.
-
-### 2. Mount Point Does Not Exist
-
-**Problem:**
-
-```text
-mount: /data: mount point does not exist.
-```
-
-**Solution:** Created the missing mount directory before mounting the volume.
-
-```bash
-sudo mkdir /data
-```
-
-### 3. Permission Denied
-
-**Problem:** Unable to create a file inside the root-owned mounted filesystem.
-
-**Solution:** Used elevated permissions to create and write to the file.
-
-```bash
-sudo touch /data/test.txt
-```
-
-### 4. Filesystem Target Is Busy
-
-**Problem:**
-
-```text
-umount: /data: target is busy.
-```
-
-**Root Cause:** Another SSH session was using `/data` as its current working directory.
-
-**Investigation:**
-
-```bash
-sudo fuser -vm /data
-ps -fp 29234
-sudo readlink /proc/29234/cwd
-```
-
-The default termination signal did not close the Bash session. After identifying the process, I resolved the issue using:
-
-```bash
-kill -HUP 29234
-```
-
-I successfully unmounted and remounted the volume afterwards.
-
-The process ID was specific to this troubleshooting
+![EBS Storage](screenshots/ebs-persistent-storage.png)
