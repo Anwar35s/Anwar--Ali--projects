@@ -1,0 +1,19 @@
+# Sensitive files
+.env
+*.pem
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# macOS generated files
+.DS_Store
+
+# Documentation and Git files
+.git
+.gitignore
+README.md
+screenshots/
